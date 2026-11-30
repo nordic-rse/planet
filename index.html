@@ -167,7 +167,7 @@ search).  See the <a href="https://github.com/nordic-rse/planet/">github
 repo</a> for more info and how
 to add yourself.</p></div>
     
-    <p class="generated">Generated <span class="generated-at">2026-11-29T22:15:22+00:00</span> ·
+    <p class="generated">Generated <span class="generated-at">2026-11-30T14:20:46+00:00</span> ·
       This page and feed are sanitized for security, formatting may be wrong.</p>
     
     <aside class="feeds-sidebar">
@@ -199,6 +199,89 @@ to add yourself.</p></div>
     
     <div class="post-flow">
 
+    
+    <article class="post">
+      <div class="post-header"><a class="post-icon-link" href="https://digitalflapjack.com">
+        <div class="post-icon icon-placeholder"></div></a>
+        <div>
+          <h1 class="post-title"><a class="post-link" href="https://digitalflapjack.com/weeknotes/2026-11-30/">Weeknotes: 30th November 2026</a></h1>
+          <div class="post-meta">
+            <span class="feed-title"><a href="https://digitalflapjack.com">Michael Dales</a></span>
+            <span class="post-date">2026-11-30 09:00 UTC</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="summary"><h1>Watching the boats (and occasional SAR plane)</h1>
+<p>I've been down with a cold that has reduced my reasoning ability, so for the last few days I switched to doing something that required low thought process and spent some time implementing <a href="https://en.wikipedia.org/wiki/Automatic_identification_system">AIS</a> monitoring in OCaml as part of a little side project I have slowly bubbling away. I wrote last month about <a href="https://digitalflapjack.com/weeknotes/2026-10-26/">getting a dAISy AIS receiver</a>, which is connected to an aerial on the roof of our house and setting it up with a raspberry Pi using <a href="https://openmarine.net/openplotter">OpenPlotter</a>. This had been running a littlt too well: my plan was to just use OpenPlotter to check things worked, then get on to writing my own stack, but with other work demands I just ended up using OpenPlotter the last month. Fortunately for me, I clicked &quot;update&quot; on one of the components in OpenPlotter, and it totally hosed the stack, meaning I lost my nice little in-house webserver showing all the boat activity on a map, and thus it was time to write my own query code.</p>
+<p>Thanks to a conversation with <a href="https://mcqn.com/posts/week-1102-yearning-for-the-vast-and-endless-sea/">Adrian McEwan who has been doing similar AIS things</a> (and was who inspired me to try this in the first place), I discovered that the <a href="https://shop.wegmatt.com/products/daisy-hat-ais-receiver">dAISy hat</a> hardware does all the RF decoding of the AIS data and spits the raw bits into <a href="https://en.wikipedia.org/wiki/NMEA_0183">one or more NMEA packets</a> over the serial line to the raspberry pi. NMEA 0183 is to boats what CAN bus is to cars: it's a protocol designed to carry data from a bunch of independent sensors and let them all stream over one channel, so then interested parties can pick the bits they want. In my case the serial line from the dAISy looks like this:</p>
+<pre><code>!AIVDM,1,1,,B,402=aQ1vbw:WiOj00RNW7SOP25BL,0*54
+!AIVDM,1,1,,A,13P=eW@000Oi4H`NPf&gt;7bkUV05BL,0*41
+!AIVDM,1,1,,B,402=acAuM8:Wmwi3FHNPPTW005BL,0*38
+!AIVDM,1,1,,B,13P&lt;&lt;6@P01Oi4pPNP`7h0?w`08PO,0*4C
+!AIVDM,1,1,,B,402=aeQuM8:WnwhRw6NPsG?005BL,0*5A
+!AIVDM,2,1,1,A,53l3u802BIB4=7;WO&gt;1=@Dhh61@PE8E&lt;6222221@&lt;pG::6uj0?1h`4km,0*20
+!AIVDM,2,2,1,A,p88888888888880,2*6D
+!AIVDM,1,1,,A,13P&gt;&lt;k0000Oi4D2NPejdia;j00S?,0*39
+!AIVDM,2,1,2,A,53P=eWD000038Q47B20q&lt;j04AHDqAE8E:222220`1P7435IiD4SClm6C,0*7D
+!AIVDM,2,2,2,A,cDQUicCClm6C`80,2*23
+!AIVDM,2,1,3,B,53P9NkD00000lm@OH01LTp@&lt;5B3&lt;00000000000`0`:336q:03SClm6C,0*20
+!AIVDM,2,2,3,B,cCR;CClm6Cg8880,2*46
+!AIVDM,1,1,,A,402=ahQvbw:WsOj56nNUvPW000S:,0*73
+!AIVDM,1,1,,A,402=aQ1vbw:WsOj00PNW7SgP20S:,0*05
+!AIVDM,1,1,,B,13P=eW@000Oi4H`NPf&gt;7bkT200S9,0*46
+</code></pre>
+<p>This is the NMEA frames, one per line. They all start with the same opening, as they're all AIS messages, but there are <a href="https://www.ardusimple.com/nmea-protocol-and-message-description/">different prefix codes for different devices</a> most notably GPS output for heading, location, etc. Until I install an AIS monitor on my motorbike, those are of less interest to me, so for now we're dealing with just the AIVDM messages. Beyond the opening, the rest of the frame is prefix specific, so what follows here pertains to the AIS container frames. The next three numbers (often just two numbers) are the sequence information. Most AIS messages fit into a single NMEA frame, but not all do, as you can see in the middle of that example set. So then we have a sequence length, position in sequence, and then a sequence set identifier (as you might have multiple messages of that type come in, and they might be interleaved so you need to be able to disentangle them. The A and B are the two different VHF frequencies assigned to AIS messages. Then you have the 6 bit armoured payload - which is effectively like base64 encoding for any old-school (or is that just old) nerds out there: it takes a binary string and encodes it as valid ASCII characters that excludes control codes, so you get just 6 bits of raw binary for every text character. Then finally there's the '0*4E' bit, which is 0 padding bits, and a checksum of 0x4E.</p>
+<p>Thankfully the NMEA decoding bit I didn't need to write from scratch, as <a href="https://dakk.github.io">Davide Gessa</a> had already made an OCaml module for decoding a lot of NMEA frames, just not the AIS ones. So after a little recalling how the <a href="http://gallium.inria.fr/~fpottier/menhir/">Menhir parser generator for OCaml</a> worked, I <a href="https://github.com/dakk/nmea/pull/1">made a patch</a> that allows it to recode the AIS frames. I didn't attempt to add AIS decoding on that patch, mostly because the fact that you need to allow for assembling multiple NMEA frames into a single AIS frame, and the current API for Davide's module is just doing per NMEA frame decoding. I feel when making a PR to someone else's code base for the first time it's best to tread lightly and demonstrate some competency before trying to mess too much with what they've set in place.</p>
+<hr>
+<p>Still, with the NMEA in place, I then moved on to decoding the binary formats. This was quite fun to do, as it hit a very satisfying loop where I had raw NMEA messages scrolling by, and as I slowly added support they all gradually revealed their inner meaning to me, with more and more of the scrolling messages being replaced with their decoded counterparts. More of a simple puzzle game than actual tedious task (if your brain is wired like mine at least). It's very much like writing code dis-assemblers, converting raw binaries to the assembler instructions for a given architecture. The only oddity to do this in a language like OCaml is that it lacks bitfield access that you get in the languages I'd normally have done that in (e.g., C). Being under the weather and low on reasoning, I just wrote some naive brute force code to extract the bits on demand as I decode the 6-bit armoured text; crude, but sufficient for something as slow as this.</p>
+<p>The actual AIS message format has <a href="https://gpsd.gitlab.io/gpsd/AIVDM.html">been well documented on this page</a> by <a href="http://www.catb.org/~esr/">Eric S. Raymond</a> (yes, that Eric S. Raymond), and so I just plodded away through this. Thankfully the first type field is 6 bits long and so matches the number you see in the NMEA frame (so in the above we have a type 4 (base station update), followed by a type 1 message (position update), etc.), which makes working out which messages I needed to cover to get my local messages faster than it otherwise might have been. Eventually after a bunch of work I could convert the above to:</p>
+<pre><code>B: 🗼 2320772 - base station update: 53.496982 N 3.058318 W
+A: ? 235105693 - position update:  53.322333 N 3.261833 W, Ais.Under_way_using_engine - 0.0 NM, 114˚
+B: 🗼 2320813 - base station update: 53.316510 N 3.265367 W
+B: ? 235080729 - position update:  53.319732 N 3.260133 W, Ais.Under_way_using_engine - 0.1 NM
+B: 🗼 2320822 - base station update: 53.327940 N 3.375835 W
+A: 🛢️ STELLA THERESA - related data: STELLA THERESA (Ais.Tanker_all) - GB SOW
+A: ? 235113676 - position update:  53.322150 N 3.262078 W, Ais.Under_way_using_engine - 0.0 NM, 293˚
+A: 🚤 NSL ADVENTURER - related data: NSL ADVENTURER (Ais.High_speed_craft_all) - MOSTYN-RFWF-MOSTYN
+B: 🚤 WINDCAT 3 - related data: WINDCAT 3 (Ais.High_speed_craft_all) - MOSTYN-NH-MOSTYN&lt;
+A: 🗼 2320834 - base station update: 53.465817 N 3.040915 W
+A: 🗼 2320772 - base station update: 53.496983 N 3.058320 W
+B: 🚤 NSL ADVENTURER - position update:  53.322333 N 3.261833 W, Ais.Under_way_using_engine - 0.0 NM, 114˚
+</code></pre>
+<p>I learned a bunch of interesting details whilst implementing this. Firstly, you can see that the second message by <code>235105693</code> is actually the <a href="https://www.vesselfinder.com/vessels/details/235105693">NSL ADVENTURER</a>, but the main update package only contains the Mobile Marine Service Identifier (MMSI), and you get a periodic update package (which is one of those longer ones split over two messages) where you get metadata about a given boat like its name and ship type. Base stations never seem to send those, so in my viewer I've had to hard code all the local base station names, and it explains why after a reset OpenPlotter would lose the names for a lot of boats initially: position updates happen a lot more frequently than metadata updates.</p>
+<p>The destination fields in the metadata updates are amusingly freeform. Here we can see that the NSL ADEVNTURER and WINDCAT 3 are both going to and from local windfarms (<a href="https://uk.rwe.com/locations/rhyl-flats-offshore-wind-farm/">Rhyl Flats</a> and <a href="https://en.wikipedia.org/wiki/North_Hoyle_Offshore_Wind_Farm">North Hoyle</a> respectively), but you'll often see just &quot;GBLIV&quot; or &quot;LIVERPOOL&quot;, or &quot;GBLIV &lt;=&gt; IEDUB&quot;. I feel there's definitely a paper analysing all the different ways people have tried to use this field, but perhaps that's the cold talking :)</p>
+<p>The big surprise was that I occasionally see coast guard planes with AIS transponders, like <a href="https://www.flightradar24.com/data/aircraft/g-hmgi">this one</a> that was going from Glasgow Prestwick to Newquey at the time when I spotted it over Angelsey. Now, if we look at this viewshed I made a <a href="https://digitalflapjack.com/weeknotes/2026-11-09/">few weeks ago</a> that highlights the limits of where I should be able to reach with my AIS antenna you can see that Angelsey is not included, bu that's because I was thinking of boats that are on the planet's surface, and given the aircraft was over 4065 metres in the air (the range limit for the altitude field in the AIS SAR aircraft data record), then the line of sight required for AIS goes a lot further!</p>
+<hr>
+<p>My eventual aim for all this is to put it on an eInk display in the house. We already have <a href="https://sharonlee.co.uk/products/liverpool-bay-tide-chart">a beautiful tide-times poster</a>, and <a href="https://tidey.co">a tidey tide height ambient display</a>, and I want to build a local map that is static other than having the live boats data on it. I already have an <a href="https://shop.pimoroni.com/products/inky-impression?variant=55186435244411">Inky eInk display</a> for this:</p>
+<p></p><div><div><div>
+<img src="images-cached/3e6d5c8f0613b758.jpg"></div></div></div><p></p>
+<p>My plan is to drive this from OCaml using a port of my <a href="https://claudiusfx.org">Claudius</a> graphics library - <a href="https://anil.recoil.org">Anil Madhavapeddy</a> kindly provided me a with a Pi 4 for this purposes, as my Pi 3 is tied up with the dAISy, and the Pi Zero 2 that I was going to use doesn't have enough memory to build OCaml on it alas. Whilst the Claudius port for Inky is a task for another day (hopefully not another illness), I did a first quick pass just using Claudius on my desktop at taking my AIS data, mixing it with one of my 30 day map challenge attempts from earlier in the month, and starting to figure out what I want on the eink display:</p>
+<p></p><div><div><div>
+<img src="images-cached/12cfbe3eb416a4dc.png"></div></div></div><p></p>
+<p>The smaller 7.3&quot; display is alas only 800x480 pixels, so I'm somewhat limited in space (when I ordered the display they were out of the larger 13&quot; version, which I'll order if I have success with the 7.3&quot; version), but this is enough to start experimenting with. The text layout obviously needs work, but I like the ability to have trails. The Inky displays have some buttons on them, so I think I'll add the ability to cycle through say the zoomed out view like this, and then zoom in on Liverpool, Mostyn, and the boat park between the two big wind farms.</p>
+<hr>
+<p>The final point here, is that whilst people can nosey around my implementation if they know where to look, I've decided that I won't be making a PR to add this to the upstream NMEA as is. AIS data straddles this murky area between nerd data sperlunking and critical safety. I've bashed together something that seems to work, including unit tests, whilst under the weather. I do not want people running this anywhere that might be critical, and unlikely as it sounds that someone would take an obscure OCaml software thing and run it, the fact that cars run on GPL software these days shows that it's not entirely a stretch.</p>
+<p>Harking back to the discussion with <a href="https://anil.recoil.org/notes/software-too-complex-for-humans">Anil's commentary on whether software was too complex for humans</a> and my response in <a href="https://digitalflapjack.com/weeknotes/2026-11-23/">last week's notes</a>, I think to have me happy for this code to be say in opam (the standard OCaml package repository) would require a lot more unit testing than the light positive test cases I've added so far, and a bunch of <a href="https://en.wikipedia.org/wiki/Fuzzing">fuzzing</a> (which I'd like to <a href="https://ocaml.org/manual/4.14/afl-fuzz.html">try in OCaml</a>, as I've used it <a href="https://digitalflapjack.com/blog/getting-started-wth-fuzzing-your-django-web-app/">to good effect before in Python/Django</a>). AIS is certainly not too complex for humans, and so it should be a relatively easy bar to hit, but I think it'd be irresponsible of me to push my current implementation out there given the context of the domain and it's possible safety implications.</p>
+<h1>Habitat map work</h1>
+<p>Mostly I tried to wrap up the Iceland work, but I found one last interesting point as I tried to focus back on more pertinent areas. Despite my best efforts the validation scores for my Iceland habitat maps have been somewhat poor. After sitting down and looking at occurrences where we were failing validation, it was because of the relatively high abundance of data where we see the observer being distinct from the habitat they are observing. Such as this example at Lónsfjörður:</p>
+<p></p><div><div><div>
+<img src="images-cached/3a0fa5216dfa95d8.png"></div></div></div><p></p>
+<p>And Vífilsstaðavatn, a wetland just outside of Garðabær:</p>
+<p></p><div><div><div>
+<img src="images-cached/d69dc1bc5fbaf6f5.png"></div></div></div><p></p>
+<p>In both these cases the GPS accuracy recorded with the data is better than 10m, which looks right given how well the points are located on the respective road/path, but the observations are all for water birds, clearly not at the point the observation is recorded. I discussed <a href="https://digitalflapjack.com/weeknotes/2026-11-23/">last week</a> how I was filtering occurrences based on OSM/HydroLAKES datasets to remove water only species from land, and so these points don't go into my training data, but points like this are still in the validation data, and so correctly mark me down. This doesn't impact the habitat maps I'm comparing with which are at 100m resolution so badly, it's only because my map is at 10m per pixel that it hurts me more.</p>
+<p>To allow for this I wanted to try usign validation with a broader net: what if instead of saying what's at this pixel, to allow for observer issues, can I say is there a pixel nearby that suits the observed species? And the answer was yes, though with a strong caveat that this is probably the wrong question:</p>
+<p></p><div><div><div>
+<img src="images-cached/62d6a5fd21d2bc32.png"></div></div></div><p></p>
+<p>Let's start with the raw performance, which is the top section of that diagram. In that graph the green line is the best of the other habitat maps I'm comparing with, and doing just by pixel alignment is the left most point on all lines, and you can see it performs considerably better than anything else, ourselves included (the blue/purple lines). But as we ask whether a matching pixel can be found in the nearby radius (going along the x axis), you can see our map starts to climb quickly in performance, leading from a 20m radius on. However, if we just had a noisy map where every pixel was a uniform probably to select any habitat, then as we make the radius bigger we'd be bound to do better, as at some point the radius would be enough to cover any pixel. So then are we better, or are we just noisy? That's what the bottom part of that graph is trying to show. In the upper graph the dashed lines are doing the same validation with with randomised habitat preferences for our occurrences, and the bottom graph is the difference between the two - as it gets better we're doing better than noise, as it goes down we are effectively just detecting noise. We can see that we peak around 30m - as we expand our validation radius up to 30m we add more certainty, but after that we're just detecting random noise in the map effectively.</p>
+<p>Chatting with my colleague <a href="https://www.aneeshnaik.com">Aneesh Naik</a> he pointed out to avoid the noise issue we should instead compare with a proportion of pixels within the radius: any single pixel is noise, but is there a significant patch within the radius is what we're interested in. I tried several variations, but for now have settled on 10% being a reasonable value. This pixel scaling also helps the other maps though, so it's not just something that helps us, but hopefully at least communicates the challenge we're facing here.</p>
+<p></p><div><div><div>
+<img src="images-cached/e7477c37059687dc.png"></div></div></div><p></p>
+<p>Ultimately this I think highlights the importance of the approach that <a href="https://finleystirk.github.io">Finley Stirk</a> has been taking in his <a href="https://anil.recoil.org/ideas/tessera-gbif-uncertainty">Part II Project</a>, as suggested by Aneesh, looking at how to deal with GPS uncertainty using <a href="https://finleystirk.github.io/weeknotes/22-11-26.html">multiple-instance learning</a>. The same approach that Finley is using here I'm fairly sure is the solution to dealing with the problem of observers not being where the observee is. I'm super keen to see how quickly I can take Finley's work and run it over Iceland to see how that does. My validation fixing approach I think is fair but somewhat of a bodge, where as using an inference approach that actually allows for the observation to not be quite where it claims is the real solution. No pressure Finley ;)</p></div>
+      <button type="button" class="expand-toggle" aria-expanded="false">Expand &#9662;</button>
+      
+    </article>
     
     <article class="post">
       <div class="post-header"><a class="post-icon-link" href="https://digitalflapjack.com">
@@ -1023,58 +1106,6 @@ Nordic-RSE is happy to support these efforts by sharing organizational experienc
 <li>Wait to hear back from Ali if she's happy with the final round of LIFE maps I generated the other week, and if so get those up on Zenodo and Anil's new <a href="https://life-metric.org">LIFE explainer site</a></li>
 <li><a href="https://uk.osgeo.org/foss4guk2026/">FOSS4G:UK</a> is next week! In my head I had another week to prepare, so I really need to nail down my talk, particularly as I've had to beg them to let me go off-piste and give a demo rather than submitting a PDF of slides ahead of time. They've made it clear there is no sympathy for anything going wrong, so I really do need to get this nailed down.</li>
 </ul></div>
-      <button type="button" class="expand-toggle" aria-expanded="false">Expand &#9662;</button>
-      
-    </article>
-    
-    <article class="post">
-      <div class="post-header"><a class="post-icon-link" href="https://digitalflapjack.com">
-        <div class="post-icon icon-placeholder"></div></a>
-        <div>
-          <h1 class="post-title"><a class="post-link" href="https://digitalflapjack.com/weeknotes/2026-09-28/">Weeknotes: 28th September 2026</a></h1>
-          <div class="post-meta">
-            <span class="feed-title"><a href="https://digitalflapjack.com">Michael Dales</a></span>
-            <span class="post-date">2026-09-28 10:00 UTC</span>
-          </div>
-          <p class="content-note">Some embedded content from this post is not shown here (iframe) - consider seeing the original post.</p>
-        </div>
-      </div>
-      
-      <div class="summary"><h1>Last two weeks</h1>
-<h2>Copenhagen</h2>
-<p>I missed my weeknotes last week due to being away in Copenhagen for a few days. Other than adding to the prevailing narrative that Copenhagen is a nice place, a few specific notes for here.</p>
-<p>Firstly, I wrote last year about learning that the <a href="https://digitalflapjack.com/weeknotes/2025-08-04">Baltic Sea is effectively brackish water</a>, and so I was pleased to spot this salinity map in the local aquarium, <a href="https://denblaaplanet.dk/en/">Den Blå Planet</a>:</p>
-<p></p><div><div><div>
-<img src="images-cached/26ad51e2240ccd3d.jpg"></div></div></div><p></p>
-<p>This is a topic that is once again close to mind as I realise that from space you can't really tell water salinity, making the results I'm getting with coastal waters and lakes in my habitat map work somewhat challenging.</p>
-<hr>
-<p>Next up I saw this wonderful landscape in the <a href="https://copenhagencontemporary.org/en/fire-ice/">Fire &amp; Ice exhibition</a> of works by <a href="https://en.wikipedia.org/wiki/Kalaallit">Kalaallit</a> artists at the Copenhagen Contemporary art centre:</p>
-<p></p><div><div><div>
-<img src="images-cached/652cb3ed3928b617.jpg"></div></div></div><p></p>
-<p>It is a rendition of the town of <a href="https://en.wikipedia.org/wiki/Maniitsoq">Maniitsoq</a> in Kalaallit Nunaa/Greenland, by <a href="https://emiliasoelvsten.com">Emilia Sølvsten</a> rendered in sugar cones on a sugar base, linking the colonial past of the country with the product that is also heavily tied to colonial history. As someone who builds maps, I found the landscape itself a wonderful artefact, something that the Copenhagen Contemporary does well with it's series of very large halls allowing for art to be built at a scale. At the same time linking the cartography to europe's past colonialism is an interesting inversion of maps being used by those trying to take control rather than those who have been on the other side of things. As someone who builds maps I try to be aware of the way <a href="https://scarfedigitalsandbox.teach.educ.ubc.ca/decolonizing-maps-is-a-process-that-addresses-the-biases-inaccuracies-and-colonial-perspectives-inherent-in-many-cartographic-representations/">we've traditionally drawn and rendered the world</a> in 2D has been driven by those who wish to assert a global, western view, rather than one that will speak at a local scale, which goes beyond projection, but to even concepts like <a href="https://societyofcartographers.wordpress.com/wp-content/uploads/2018/07/51_ryan.pdf">how we colour water on maps</a>. And whilst today most people making maps aren't trying to make such assertions of power, it's just built into the defaults in all the tools we use, and what feels like no-choice is still reinforcing that legacy. There's more on the topic <a href="https://medium.com/technology-solidarity/indigenous-cartography-decolonizing-mapmaking-a6357112d7a7">in this article by Emily Jacobi</a>, including some nice physical maps made in Kalaallit Nunaa.</p>
-<hr>
-<p>Finally, on the topic of maps, I was very taken with not just the local public transport infrastructure (which worked amazingly well), but also the map:</p>
-<p></p><div><div><div>
-<img src="images-cached/a5971af01948c551.jpg"></div></div></div><p></p>
-<p>Superficially it is just another riff on a common theme for public transport maps, but I like the rainbow swoop through the city centre, and in particular I love the typeface they use:</p>
-<p></p><div><div><div>
-<img src="images-cached/31cd70b8464d4579.jpg"></div></div></div><p></p>
-<p>It seems a nicely humanised version of the original Macintosh system font <a href="https://en.wikipedia.org/wiki/Chicago_(typeface)">Chicago</a> to my eyes. As luck would have it, there was <a href="https://designmuseum.dk/en/exhibition/kontrapunkt/">an exhibit at the Danish Design Museum</a> about the work of <a href="https://kontrapunkt.com">Kontrapunkt</a>, the design agency who made the custom typeface used.</p>
-<p></p><div><div><div>
-<img src="images-cached/e5cc8dddbe3ed357.jpg"></div></div></div><p></p>
-<p>Such a lovely font!</p>
-<h2>LIFE catchup</h2>
-<p>As I mentioned <a href="https://digitalflapjack.com/weeknotes/2026-09-14/">last time</a> that I was having to do an update to the <a href="https://github.com/quantifyearth/life/">LIFE pipeline</a>, and that dragged on. I managed to avoid restructuring the pipeline to avoid some of the slowness of using <a href="https://snakemake.readthedocs.io/en/stable/">snakemake</a> to do the dependancy tracking on a per species level. When I started the pipeline it was on a home-grown custom pipeline tool, where this was faster, but snakemake does struggle with the fact that in the LIFE pipeline we use 34K species to generate around 250K AOHs and then another 250K per-species extinction risk maps before reducing them again to the final output. I did a little work towards making the <a href="https://github.com/quantifyearth/aoh-calculator/">AOH calculator</a> support building AOHs from a single GPKG/GeoJSON of many species rather just one species per input, but my pending trip to Copenhagen and my pending deadline to get some LIFE data to colleagues made me chicken out of a re-write of all that code just now.</p>
-<p>In the end I managed to get some performance wins by discovering that by default <code>gdalwarp</code> is very memory conservative, and if you tell it to use more memory using the <code>-wm</code> flag then it gets significantly faster. Our big servers have over a terabyte of memory (bought in the pre-AI bubble days - so expensive, an order of magnitude less expensive than today), and so telling the <code>gdalwarp</code> stages in the pipeline to use 20% of available RAM got my reprojection times from from near 20 minutes to a couple of minutes. Given this happens quite often in the early stages of the pipeline, that's a significant saving. I suspect I'll need to update <a href="https://yirgacheffe.org">Yirgacheffe</a> to do this too, as if you re-project your map data at any point it is just calling <code>gdal.Warp</code>.</p>
-<h2>Habitat maps</h2>
-<p>On the habitat map I had some predictably disappointing results as I moved my method from the data-rich UK (lots of species occurrences on <a href="https://gbif.org">GBIF</a> and lots of land types/usage in <a href="https://openstreetmap.org">OpenStreetMap</a>) to areas that are more interesting from a biodiversity point of view like Madagascar where data coverage is very poor. I knew that the results would be bad, but it's always still a bit sad when you're proven correct on that. However, it was never the original plan to build per-country maps like I have been doing, I've just been doing that because of limited data access. Thankfully whilst I was away on holiday <a href="https://blog.dclimate.net/mapping-a-changing-planet-tesseras-global-earth-observation-embeddings-now-openly-available-on-aws/">Tessera v1.1 global coverage is now available</a>. Tessera v1.0 has been available globally for a while, but that had poor coastal masks, which is not suitable for what I do as a lot of biodiversity is found along the coast lines, even for terrestrial vertebrates. In theory Tessera embeddings are globally comparable, so in theory I should be able to find other regions that have data that have similar habitats to Madagascar and that'll help improve the quality of those data-deficient regions.</p>
-<p>Oh, and if you're interested in the details of my habitat map work, then I gave a group talk on it last week, which you can see here:</p>
-<div><div><div></div></div></div>
-<h1>This week</h1>
-<h2>LIFE</h2>
-<p>Ali pointed out an error in one of the scripts in the LIFE pipeline at the end, so having just completed a LIFE run I need to fix that small error and re-run the tail section of the pipeline.</p>
-<h2>Habitat maps</h2>
-<p>I had a good meeting with <a href="https://toao.com">Sadiq Jaffer</a> and <a href="https://anil.recoil.org">Anil Madhavapeddy</a> planning out some Tessera/Habitat map bits. I need to do an initial global run next, and then I'm going to seek assistance from Sadiq in some of the Tessera touch points, as I'm a bit of a Tessera newbie and I'm going to need help making this run efficiently/effectively as I go from country scale to global scale.</p></div>
       <button type="button" class="expand-toggle" aria-expanded="false">Expand &#9662;</button>
       
     </article>
