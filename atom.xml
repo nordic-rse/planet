@@ -1,5 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>Nordic-RSE blog planet</title><link href="https://nordic-rse.org/planet/" rel="alternate"/><link href="https://nordic-rse.org/planet/atom.xml" rel="self"/><id>urn:uuid:7fd32cd4-fd62-48f3-9052-920208210fb4</id><updated>2026-12-23T00:00:00+00:00</updated><entry><title>Hybrid meeting audio/visual setup</title><link href="https://rkd.zgib.net/blog/2026/hybrid-meeting-av-setup/" rel="alternate"/><updated>2026-12-23T00:00:00+00:00</updated><author><name>Richard Darst</name></author><id>https://rkd.zgib.net/blog/2026/hybrid-meeting-av-setup/</id><summary type="html">
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Nordic-RSE blog planet</title><link href="https://nordic-rse.org/planet/" rel="alternate"/><link href="https://nordic-rse.org/planet/atom.xml" rel="self"/><id>urn:uuid:7fd32cd4-fd62-48f3-9052-920208210fb4</id><updated>2026-12-27T00:00:00+00:00</updated><entry><title>We are research engineers</title><link href="https://rkd.zgib.net/blog/2026/we-are-research-engineers/" rel="alternate"/><updated>2026-12-27T00:00:00+00:00</updated><author><name>Richard Darst</name></author><id>https://rkd.zgib.net/blog/2026/we-are-research-engineers/</id><summary type="html">
+
+&lt;p&gt;I, and I think many people (for example you if I’ve linked this post to
+you), are in an under-appreciated position in universities: Research
+Engineers.&lt;/p&gt;
+&lt;p&gt;What do I mean by “research engineer”?  I think the best way to explain
+things is to go directly to my view of the academic research community:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;A &lt;strong&gt;researcher&lt;/strong&gt; is someone working to develop new knowledge by
+applying the scientific method, either themselves or in a team that
+does so. This is intentionally a very broad description.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;An &lt;strong&gt;academic&lt;/strong&gt; is someone in the academic career path - as in, judged
+by other academics for academic jobs, usually measured by citations.
+By this definition, in universities, when someone says “researcher”
+they usually mean “academic”. Academics are usually judged by coming
+up with novel ideas.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;(Aside: An &lt;strong&gt;engineer&lt;/strong&gt; is someone who applies technological tools and
+principles, creatively, to solve problems.)&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Thus, a &lt;strong&gt;research engineer&lt;/strong&gt; is someone using the methods of science
+and technology to make research possible with specialized skills and
+creativity.  They are not necessarily different from academics, but
+&lt;strong&gt;there are many people in universities who are not on an academic
+career path and are using their knowledge of research and technological
+skills to make all the other academics’ research possible&lt;/strong&gt;.  That is
+us, and we are important.&lt;/p&gt;
+&lt;p&gt;At my university there is in fact a “research engineer” job title, and
+this is the official title of most people in my team.  However, there
+are other job titles that can fit the Research Engineer description:
+Staff Scientist, Laboratory Manager, Specialist, even “postdoc who does
+lots of useful stuff but doesn’t get many papers so doesn’t have an
+academic future”.  I don’t care about the name that much; we all have
+the same spirit.&lt;/p&gt;
+&lt;p&gt;&lt;span&gt;[background about Research Software Engineers&lt;span&gt;: My team started as a team of “research software engineers”, but the existing, easy-to-use job title was “research engineer”. Over time, this grew on me and I realized that it actually was the more descriptive title, since it’s the engineering part that’s more important than the software part. Software (but actually data and computing) is our tool, but our real job is making challenging research possible. Many of the arguments in this post were said ten years ago in the Research Software Engineer community, but I think the scope should be expanded.&lt;/span&gt;]&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;We (research engineers) actually have a pretty nice position, if you ask
+me - at least those of us with long-term jobs.  We are involved in
+research and have the benefits of the university environment, but we
+have more stable career prospects than those focusing on the academic
+path.  On the other hand, it’s also pretty nice for the university and
+other academics, since our long-term skills are needed for cutting-edge
+research, and free up the academics’ mental energy to focus on novelty
+and publication.&lt;/p&gt;
+&lt;p&gt;Put another way, imagine the skills that go into constructing buildings.
+There is a &lt;strong&gt;separation of roles of the architect&lt;/strong&gt; (coming up with
+something that looks nice and serves its purpose well) and &lt;strong&gt;the
+structural engineer&lt;/strong&gt; (making sure the structure has structural
+integrity to stand). On the societal level, the research engineer role
+also helps to get the most value out of research funding.  Some
+universities short-sightedly think that focusing &lt;em&gt;only&lt;/em&gt; on academics
+gets the best research.  I don’t think that’s the case.&lt;/p&gt;
+&lt;p&gt;We are a force multiplier for the university, but we are often left out
+of the management teams and planning, or even consideration of “what is
+a researcher”.&lt;/p&gt;
+
+
+&lt;h2&gt;My call to action&lt;/h2&gt;
+&lt;p&gt;I think us research engineers can connect more, regardless of our job
+titles or research field.  We have a similar mindset, and we can share
+practical, useful skills across domains to &lt;em&gt;get things done&lt;/em&gt;.
+Cross-disciplinary collaboration doesn’t have to just be at the
+professor level; a lot of it is “getting stuff done in a new field using
+existing tools from another” and not “inventing new novelty”, and we are
+in the perfect position to facilitate that.&lt;/p&gt;
+&lt;p&gt;I propose some sort of university-level association or group to bring us
+together &lt;span&gt;[at my university&lt;span&gt;: I don’t currently think that we need national or higher associations - we can still mostly fit in our domain-specific communities&lt;/span&gt;]&lt;/span&gt; across all the schools and fields we work
+in.  A tentative name could be the &lt;strong&gt;Staff Scientists and Research
+Engineers&lt;/strong&gt;.  This could be informal, for example a mailing list,
+meetups, networking, and skill development events.  I think there is
+room for representation on some of the management teams.&lt;/p&gt;
+&lt;p&gt;By networking, we can unlock our potential across disciplines. This will
+require university support so that not all our time is siloed away in
+the units that fund us.  This is a long-term strategic goal, not
+something that can be done quickly.&lt;/p&gt;
+&lt;p&gt;As for skill development, our skills and jobs are diverse, but many of
+us came from an academic path, and I think there is a certain pathway of
+migrating from “academic” to “supporting research engineer” with more
+leadership, project management, mentoring tasks (yet isn’t a group
+leader).  We could have some activities built around developing these
+skills and sharing this knowledge.&lt;/p&gt;
+&lt;p&gt;Unfortunately, I don’t have time to build this community right now, but
+I hope this post motivates someone to do so.  If someone can get things
+started, I am interested in helping, for example, by sharing my research
+engineer training pathway.&lt;/p&gt;
+
+
+
+&lt;h2&gt;Characteristics of a research engineer&lt;/h2&gt;
+&lt;p&gt;Some common characteristics include (but this list is not designed to
+exclude anyone):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;Not mainly deciding our own projects and research path &lt;span&gt;[note&lt;span&gt;: but we can sometimes have time for our own projects&lt;/span&gt;]&lt;/span&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Not exclusively limited to one particular task in a way that leaves
+other researchers to manage the big picture alone (e.g. an instrument
+technician who doesn’t care what happens after the data leaves the
+room).&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Longer tenures in position than PhD students/postdocs/etc.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;A research background, or at least interest in the bigger research
+picture.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Special skills (even if that skill is “being a generalist in
+everything my people need to know”) applied creatively (not
+exclusively doing things that others have fully figured out).&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Yes, people fitting this description can support non-research activities
+and not be “researchers”.  I don’t want to exclude anyone, and I am sure
+the list above can be improved.  Many of the characteristics apply to
+some of the other titles I mentioned above like Staff Scientist and
+Laboratory Manager &lt;span&gt;[note&lt;span&gt;: this is a weird title, on the surface it isn’t exactly a research engineer but I have a feeling that many do fit&lt;/span&gt;]&lt;/span&gt;.&lt;/p&gt;
+
+
+
+&lt;h2&gt;Supplementary information, further analysis&lt;/h2&gt;
+&lt;p&gt;Stop reading here unless you want more unstructured rambling.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;The underlying thread here is that non-tenure-track research personnel
+usually aren’t valued enough and don’t have enough career
+opportunities. For example, about 10-15 years ago my university tried
+to get rid of all these positions as unnecessary.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;My interest is different from academics who are interested in
+“research engineering” or want an academic career path while doing
+research engineering &lt;span&gt;[note&lt;span&gt;: An example I have heard is someone who wants to be a university research group leader while focusing on research engineering support for others&lt;/span&gt;]&lt;/span&gt;. Yes, the overlap exists and
+is worth thinking about, but my own interest isn’t making more
+academic paths: it’s recognizing all the roles for what they are.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;In other organizations (say, companies doing R&amp;amp;D), this distinction
+doesn’t matter so much. Since their overall goal is some outcome, not
+individual citations for individual career advancement, they fully
+support cross-functional teams with different specialties, where
+everyone is valued no matter whether they directly first-author
+publications or not. I think universities are a bit unique in mixing
+“academic” and “researcher”.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;My team’s &lt;a href="https://aaltoscicomp.github.io/rse-training/"&gt;RSE training&lt;/a&gt; is my attempt at
+building the leadership, training, and management expertise that
+computational research engineers need, but various bits can apply to
+others, too.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+
+</summary></entry><entry><title>Hybrid meeting audio/visual setup</title><link href="https://rkd.zgib.net/blog/2026/hybrid-meeting-av-setup/" rel="alternate"/><updated>2026-12-23T00:00:00+00:00</updated><author><name>Richard Darst</name></author><id>https://rkd.zgib.net/blog/2026/hybrid-meeting-av-setup/</id><summary type="html">
 
 &lt;p&gt;This page lists my best practices for setting up hybrid meetings
 &lt;span&gt;[note&lt;span&gt;: a “hybrid meeting” has both in-person and online participants&lt;/span&gt;]&lt;/span&gt;.  I wrote this as a reference, but also to send to
